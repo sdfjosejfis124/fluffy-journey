@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10121c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>PuzzleLens</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <img src="./icon-192.png" width="54" height="54" alt="">
+    <div><h1>PuzzleLens</h1><p>사진으로 찾는 다음 한 수</p></div>
+  </header>
+  <nav aria-label="모드">
+    <button id="photoMode" aria-pressed="true">사진 분석</button>
+    <button id="gameMode" aria-pressed="false">연습 게임</button>
+  </nav>
+  <section id="photoPanel" class="panel">
+    <h2>퍼즐 사진</h2>
+    <p>게임판 전체가 보이도록 촬영하거나 사진을 선택하세요.</p>
+    <div class="actions">
+      <button id="start" class="primary">카메라 켜기</button>
+      <label class="button" for="file">사진 보관함</label>
+      <input type="file" accept="image/*" id="file" class="file">
+    </div>
+    <div id="camera" hidden>
+      <video id="video" autoplay muted playsinline aria-label="카메라 미리보기"></video>
+      <div class="actions">
+        <button id="capture" class="primary" disabled>사진 촬영</button>
+        <button id="stop">카메라 종료</button>
+      </div>
+    </div>
+    <div id="corners" hidden>
+      <h3>보드 모서리</h3>
+      <p id="cornerHelp"></p>
+      <canvas id="source" aria-label="게임판 모서리를 지정할 사진"></canvas>
+      <div class="actions">
+        <button id="undo">한 점 취소</button>
+        <button id="reset">다시 지정</button>
+        <button id="analyze" class="primary" disabled>블록 분석</button>
+      </div>
+    </div>
+  </section>
+  <section id="gamePanel" class="panel" hidden>
+    <h2>연습 게임</h2>
+    <p>인접한 두 블록을 눌러 같은 블록을 가로 또는 세로로 3개 이상 맞춰 보세요.</p>
+    <div class="actions"><button id="newGame" class="primary">새 게임</button><strong id="score">0점</strong></div>
+  </section>
+  <p id="status" class="status" role="status"></p>
+  <section id="result" class="panel" hidden>
+    <h2 id="boardTitle">인식 결과</h2>
+    <p id="boardHelp"></p>
+    <details id="corrected"><summary>원근 보정 사진 보기</summary><canvas id="rectified" aria-label="원근을 보정한 퍼즐 사진"></canvas></details>
+    <div id="board" class="board" aria-label="8열 9행 게임판"></div>
+    <h3>추천 이동</h3>
+    <p id="moveCount"></p>
+    <ol id="moves"></ol>
+  </section>
+  <footer>사진은 이 기기에서 처리됩니다.</footer>
+</main>
+<dialog id="edit">
+  <form method="dialog">
+    <h2 id="editTitle">블록 수정</h2>
+    <div class="choices" id="choices"></div>
+    <button value="cancel">취소</button>
+  </form>
+</dialog>
+</body>
+</html>
