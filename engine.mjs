@@ -149,7 +149,7 @@ export function recognize(image) {
       for (let y = 2; y < cell - 2; y++) {
         for (let x = 2; x < cell - 2; x++) {
           const offset = ((row * cell + y) * image.width + col * cell + x) * 4;
-          const [r, g, b] = image.data.subarray(offset, offset + 3);
+          const r = image.data[offset], g = image.data[offset + 1], b = image.data[offset + 2];
           const max = Math.max(r, g, b), span = max - Math.min(r, g, b);
           if (max < 85 || span < 55 || span / max < 0.38) continue;
           const angle = hue(r, g, b, max, span);
@@ -171,8 +171,10 @@ export function recognize(image) {
       votes.R = Math.max(0, votes.R + warm * shape * 0.65);
       votes.H = Math.max(0, votes.H - warm * shape * 0.65);
       const [best, next] = Object.entries(votes).sort((a, b) => b[1] - a[1]);
-      result.push({ id: best[1] ? best[0] : null,
-        uncertain: best[1] < cell * cell * 0.15 || (best[1] - next[1]) / best[1] < 0.18 });
+      const margin = best[1] ? (best[1] - next[1]) / best[1] : 0;
+      const coverage = Math.min(1, best[1] / (cell * cell * 0.35));
+      result.push({ id: best[1] ? best[0] : null, confidence: margin * coverage,
+        uncertain: best[1] < cell * cell * 0.15 || margin < 0.18 });
     }
   }
   return result;

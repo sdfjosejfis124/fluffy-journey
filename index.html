@@ -21,6 +21,7 @@
   <nav aria-label="모드">
     <button id="photoMode" aria-pressed="true">사진 분석</button>
     <button id="gameMode" aria-pressed="false">연습 게임</button>
+    <button id="liveMode" aria-pressed="false">실시간 테스트</button>
   </nav>
   <section id="photoPanel" class="panel">
     <h2>퍼즐 사진</h2>
@@ -52,6 +53,35 @@
     <h2>연습 게임</h2>
     <p>인접한 두 블록을 눌러 같은 블록을 가로 또는 세로로 3개 이상 맞춰 보세요.</p>
     <div class="actions"><button id="newGame" class="primary">새 게임</button><strong id="score">0점</strong></div>
+  </section>
+  <section id="livePanel" class="panel" hidden>
+    <h2>실시간 영상 분석</h2>
+    <p>다른 화면이나 종이의 연습 보드를 비추세요. 모서리 네 곳을 지정하면 새 영상 프레임을 최대 초당 4장 분석합니다.</p>
+    <div class="actions">
+      <button id="liveStart" class="primary">실시간 카메라 켜기</button>
+      <button id="liveStop" disabled>카메라 종료</button>
+    </div>
+    <div id="livePreview" hidden>
+      <div class="live-preview">
+        <video id="liveVideo" autoplay muted playsinline aria-label="실시간 카메라 미리보기"></video>
+        <canvas id="liveOverlay" aria-label="실시간 보드 모서리 지정"></canvas>
+      </div>
+      <button id="liveReset" disabled>모서리 다시 지정</button>
+    </div>
+    <p id="liveStatus" class="status" role="status"></p>
+    <dl class="live-metrics">
+      <div><dt>처리 속도</dt><dd id="liveSpeed">—</dd></div>
+      <div><dt>평균 신뢰도</dt><dd id="liveConfidence">—</dd></div>
+      <div><dt>인식 정확도</dt><dd id="liveAccuracy">정답 보드 필요</dd></div>
+    </dl>
+    <div id="liveBoard" class="board" aria-label="실시간 블록 인식 결과" hidden></div>
+    <p>신뢰도는 색상·모양의 판별 점수입니다. 노란 점은 확인이 필요한 칸입니다.</p>
+    <details>
+      <summary>정확도 측정용 보드 보기</summary>
+      <p>다른 기기에서 이 보드를 열거나 화면을 인쇄해 카메라에 비추세요. 같은 보드를 비출 때 정확도 측정을 켜세요.</p>
+      <div id="referenceBoard" class="board" aria-label="정확도 측정용 연습 보드"></div>
+    </details>
+    <label class="live-check"><input id="liveReference" type="checkbox"> 정확도 측정용 보드를 비추고 있어요</label>
   </section>
   <p id="status" class="status" role="status"></p>
   <section id="result" class="panel" hidden>

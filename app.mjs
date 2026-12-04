@@ -1,10 +1,12 @@
 import { COLS, TYPES, adjacent, recommendations, newBoard, playMove, rectify, recognize } from './engine.mjs';
 import { cameraError, createCamera } from './camera.mjs';
+import { setupLive } from './live.mjs';
 
 const $ = id => document.getElementById(id);
 const say = text => { $('status').textContent = text; };
 const video = $('video');
 const source = $('source');
+const live = setupLive($, gem, id => TYPES.find(type => type.id === id)?.name || '미인식');
 const original = document.createElement('canvas');
 const corners = ['왼쪽 위', '오른쪽 위', '오른쪽 아래', '왼쪽 아래'];
 const photo = { board: null, uncertainty: [], move: 0 };
@@ -150,6 +152,7 @@ function setMode(next) {
   if (mode === next) return;
   stopCamera();
   imageRequest++;
+  if (mode === 'live') live.stop();
   mode = next;
   selected = -1;
   if (mode === 'game' && !game.board) game.board = newBoard();
@@ -159,6 +162,7 @@ function setMode(next) {
 
 $('photoMode').onclick = () => setMode('photo');
 $('gameMode').onclick = () => setMode('game');
+$('liveMode').onclick = () => setMode('live');
 $('newGame').onclick = () => {
   Object.assign(game, { board: newBoard(), score: 0, move: -1 });
   selected = -1;
@@ -222,14 +226,17 @@ function choose(index) {
 
 function render() {
   const isPhoto = mode === 'photo';
+  const isLive = mode === 'live';
   const state = isPhoto ? photo : game;
   $('photoMode').setAttribute('aria-pressed', isPhoto);
-  $('gameMode').setAttribute('aria-pressed', !isPhoto);
+  $('gameMode').setAttribute('aria-pressed', mode === 'game');
+  $('liveMode').setAttribute('aria-pressed', isLive);
   $('photoPanel').hidden = !isPhoto;
-  $('gamePanel').hidden = isPhoto;
-  $('result').hidden = !state.board;
+  $('gamePanel').hidden = mode !== 'game';
+  $('livePanel').hidden = !isLive;
+  $('result').hidden = isLive || !state.board;
   $('score').textContent = game.score + '점';
-  if (!state.board) return;
+  if (isLive || !state.board) return;
   $('corrected').hidden = !isPhoto;
   $('boardTitle').textContent = isPhoto ? '인식 결과' : '게임판';
   $('boardHelp').textContent = isPhoto ? '블록을 누르면 종류를 수정할 수 있습니다.' : '추천 이동을 누르면 바꿀 두 칸이 표시됩니다.';

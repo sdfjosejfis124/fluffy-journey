@@ -1,7 +1,7 @@
 const prefix = 'puzzlelens:' + self.registration.scope + ':';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const assets = ['./index.html', './style.css', './app.mjs', './engine.mjs',
-  './camera.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+  './camera.mjs', './live.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const urls = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 const index = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
